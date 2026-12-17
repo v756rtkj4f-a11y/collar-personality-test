@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你最似邊個 COLLAR 成員？</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --card: #1a1a21;
+      --accent: #e8a0bf;
+      --accent2: #7eb8da;
+      --text: #f2f2f5;
+      --muted: #9a9aa8;
+      --border: #2a2a35;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding-top: 20px;
+    }
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .progress-wrap {
+      margin-bottom: 28px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 22px;
+      margin-bottom: 20px;
+    }
+    .question-num {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.05em;
+    }
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: rgba(232, 160, 191, 0.08);
+    }
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(232, 160, 191, 0.15);
+    }
+    .nav {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #d48aaa);
+      color: #1a1a21;
+    }
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+    .intro, .result {
+      display: none;
+    }
+    .intro.active, .quiz.active, .result.active {
+      display: block;
+    }
+    .intro .card {
+      text-align: center;
+    }
+    .intro h2 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+    .intro p {
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .member-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 20px 0 28px;
+    }
+    .member-tag {
+      background: rgba(232, 160, 191, 0.12);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .result-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .result-header .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .result-header h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .result-header .en {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .match-bar {
+      margin: 20px 0;
+    }
+    .match-bar .label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .match-bar .bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .match-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 24px;
+    }
+    .trait {
+      background: rgba(126, 184, 218, 0.12);
+      color: var(--accent2);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+    }
+    .secondary {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .secondary h3 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .secondary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .secondary-item:last-child { border-bottom: none; }
+    .footer-note {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .restart {
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Intro -->
+    <div class="intro active" id="intro">
+      <header>
+        <h1>你最似邊個 COLLAR 成員？</h1>
+        <p>七種面具 · 七種生存智慧</p>
+      </header>
+      <div class="card">
+        <h2>關於呢個測驗</h2>
+        <p>COLLAR 七位成員各有鮮明個性：有人係團隊太陽，有人係情感表達者，有人表面可愛內裡堅韌。</p>
+        <p>呢個測驗透過 26 條日常情境問題，幫你搵出最貼近你性格嘅成員。</p>
+        <div class="member-list">
+          <span class="member-tag">Gao</span>
+          <span class="member-tag">Marf</span>
+          <span class="member-tag">Day</span>
+          <span class="member-tag">Ivy</span>
+          <span class="member-tag">Candy</span>
+          <span class="member-tag">Winka</span>
+          <span class="member-tag">Sumling</span>
+        </div>
+        <p style="font-size:0.85rem;color:var(--muted);">請根據真實日常反應作答，而唔係你最鍾意邊個。</p>
+        <button class="btn btn-primary" style="margin-top:24px;width:100%;" onclick="startQuiz()">開始測驗</button>
+      </div>
+      <p class="footer-note">僅供娛樂 · 非專業心理評估</p>
+    </div>
+
+    <!-- Quiz -->
+    <div class="quiz" id="quiz">
+      <header>
+        <h1>你最似邊個 COLLAR 成員？</h1>
+      </header>
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">1 / 26</div>
+      </div>
+      <div class="card">
+        <div class="question-num" id="qNum">問題 1</div>
+        <div class="question-text" id="qText"></div>
+        <div class="options" id="options"></div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>上一題</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一題</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result" id="result">
+      <header>
+        <h1>測驗結果</h1>
+      </header>
+      <div class="card">
+        <div class="result-header">
+          <div class="label">你最似</div>
+          <h2 id="resultName"></h2>
+          <div class="en" id="resultEn"></div>
+        </div>
+        <div class="match-bar">
+          <div class="label">
+            <span>匹配度</span>
+            <span id="matchPct"></span>
+          </div>
+          <div class="bar"><div class="fill" id="matchFill"></div></div>
+        </div>
+        <div class="traits" id="traits"></div>
+        <div class="desc" id="resultDesc"></div>
+        <div class="secondary">
+          <h3>其他匹配度</h3>
+          <div id="secondaryList"></div>
+        </div>
+        <button class="btn btn-primary restart" style="width:100%;" onclick="restart()">再測一次</button>
+      </div>
+      <p class="footer-note">結果僅供娛樂參考 · COLLAR 成員形象基於公開訪問整理</p>
+    </div>
+  </div>
+
+  <script>
+    const members = {
+      gao: { name: "Gao", cn: "沈貞巧", traits: ["沉穩可靠", "團隊太陽", "整合力", "溫暖中帶穩重"] },
+      marf: { name: "Marf", cn: "邱彥筒", traits: ["獨立有主見", "情感深度", "舞台感強", "行動派"] },
+      day: { name: "Day", cn: "許軼", traits: ["適應力強", "外表可愛內裡堅韌", "情緒豐富", "靈活"] },
+      ivy: { name: "Ivy", cn: "蘇雅琳", traits: ["有軟有硬", "成長型", "保護慾", "真實"] },
+      candy: { name: "Candy", cn: "王家晴", traits: ["務實細心", "低調溫柔", "照顧者", "實際"] },
+      winka: { name: "Winka", cn: "陳泳伽", traits: ["情感表達強", "重視連結", "成長型", "願意分享"] },
+      sumling: { name: "Sumling", cn: "李芯駖", traits: ["成熟穩定", "經驗豐富", "從容", "大姐姐"] }
+    };
+
+    const questions = [
+      {
+        text: "當團隊出現分歧時，你通常會點做？",
+        scores: {
+          gao: [3, 1, 1, 0],
+          marf: [1, 3, 1, 1],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [2, 0, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["先聽晒大家意見，再整合出一個方向", "直接講出自己覺得最啱嘅做法", "觀察氣氛，用輕鬆方式緩和緊張", "等其他人先表態，自己再補充"]
+      },
+      {
+        text: "面對壓力大嘅工作，你最常見嘅反應係？",
+        scores: {
+          gao: [2, 2, 1, 0],
+          marf: [1, 3, 1, 1],
+          day: [1, 1, 3, 2],
+          ivy: [0, 1, 2, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 2, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["先將事情拆細，一步一步完成", "咬實牙關硬啃，做完先算", "情緒會先波動一陣，之後先調整", "需要一啲時間消化，甚至會暫時躲一躲"]
+      },
+      {
+        text: "朋友遇到困難時，你通常會點樣幫佢？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [3, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["實際幫手解決問題，或者提供具體建議", "鼓勵佢相信自己，推佢一把", "陪佢傾，用幽默或者輕鬆氣氛紓緩", "專心傾聽，畀空間佢表達感受"]
+      },
+      {
+        text: "你點樣看待「成長」同「改變」？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [3, 1, 1, 1]
+        },
+        options: ["改變係必然，但要有自己嘅節奏", "機會只有一次，相信自己就去做", "成長好似蛻變，過程可能辛苦但值得", "有時需要先接受自己嘅不完美"]
+      },
+      {
+        text: "喺團體入面，你最自然嘅角色係？",
+        scores: {
+          gao: [3, 1, 1, 0],
+          marf: [1, 3, 1, 1],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [1, 0, 1, 2],
+          winka: [1, 1, 1, 3],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["協調同穩定軍心嘅人", "帶動氣氛或者提出方向嘅人", "調節氣氛、令大家放鬆嘅人", "傾聽同分享內心感受嘅人"]
+      },
+      {
+        text: "當你被批評或者質疑時，你通常會點反應？",
+        scores: {
+          gao: [2, 2, 1, 0],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 2, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 2, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["先冷靜分析，睇吓有冇值得改進", "接受意見，但唔會被擊倒", "情緒會受影響，需要時間消化", "可能會過度解讀，之後先學返放低"]
+      },
+      {
+        text: "你比較鍾意點樣表達關心？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [3, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["用行動同實際幫助表達", "直接講出鼓勵或者肯定", "用幽默或者陪伴令對方開心", "認真傾聽同分享自己嘅感受"]
+      },
+      {
+        text: "面對未知或者新挑戰，你傾向？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["做好準備，穩穩去試", "相信自己，先做咗先算", "有少少緊張，但會適應", "需要多啲時間同支持先踏出第一步"]
+      },
+      {
+        text: "你點樣處理自己嘅情緒？",
+        scores: {
+          gao: [2, 1, 1, 0],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 2, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["多數可以自己調節，保持平穩", "會面對，但唔會拖太耐", "情緒上落較大，需要時間同空間", "鍾意同信任嘅人傾，分享內心"]
+      },
+      {
+        text: "喺工作或者目標上，你最重視咩？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 1]
+        },
+        options: ["穩步前進，做好每個細節", "突破自己，把握機會", "過程中保持彈性同適應力", "真實表達自己，問心無愧"]
+      },
+      {
+        text: "你覺得自己喺朋友眼中係點樣嘅人？",
+        scores: {
+          gao: [3, 1, 0, 0],
+          marf: [1, 3, 1, 0],
+          day: [0, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 0, 1, 2],
+          winka: [1, 1, 1, 2],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["可靠、令人安心", "有個性、有主見", "可愛但意外咁堅韌", "真實、有時需要被照顧"]
+      },
+      {
+        text: "當你覺得累或者想休息時，你會？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 2, 1, 1],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 2, 3],
+          candy: [1, 2, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["仍然盡力完成責任，之後先休息", "適度調整節奏，唔勉強自己", "需要獨處時間恢復", "想同信任嘅人傾計或者被陪伴"]
+      },
+      {
+        text: "你點樣看待「強大」？",
+        scores: {
+          gao: [1, 0, 3, 0],
+          marf: [3, 0, 0, 0],
+          day: [0, 3, 0, 0],
+          ivy: [0, 0, 0, 3],
+          candy: [1, 1, 1, 1],
+          winka: [0, 0, 1, 2],
+          sumling: [0, 0, 3, 0]
+        },
+        options: ["係堅持同突破自己", "係懂得保護自己同斷尾求生", "係細小但有力量，慢慢走到底", "係擋得住外界，保護重要嘅人"]
+      },
+      {
+        text: "喺團隊旅行或者活動中，你最可能負責咩？",
+        scores: {
+          gao: [3, 1, 0, 0],
+          marf: [1, 3, 1, 0],
+          day: [0, 1, 3, 1],
+          ivy: [0, 0, 1, 3],
+          candy: [1, 0, 1, 3],
+          winka: [0, 0, 1, 2],
+          sumling: [2, 1, 0, 1]
+        },
+        options: ["認路、整合行程", "規劃同推動進度", "帶氣氛、shopping 或者調節情緒", "搵美食、照顧大家身體"]
+      },
+      {
+        text: "你對自己最常有嘅自我對話係？",
+        scores: {
+          gao: [2, 1, 1, 0],
+          marf: [1, 3, 0, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 0, 0]
+        },
+        options: ["再努力啲，可以做得更好", "相信自己一次，去做就係", "情緒嚟咗就接受，之後再調整", "唔使過度在意其他人眼光"]
+      },
+      {
+        text: "當有人需要情緒支持時，你會？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 3],
+          candy: [3, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["用穩定同實際嘅方式陪伴", "鼓勵對方振作同行動", "用輕鬆或者幽默令氣氛緩和", "專心聽，同對方分享感受"]
+      },
+      {
+        text: "你比較傾向點樣做決定？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 2],
+          candy: [1, 0, 1, 3],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["收集資訊，穩陣先決定", "憑直覺同信念快速行動", "觀察情況，靈活調整", "參考信任嘅人意見，再做決定"]
+      },
+      {
+        text: "你點樣描述自己嘅「面具」或者不同面向？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 0, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["工作同私人模式都比較一致", "有明顯嘅舞台感同個人風格", "私底下可以好嗲，工作時好職業", "有時需要切換，先學識接受自己"]
+      },
+      {
+        text: "當計劃被打亂時，你通常會？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 2],
+          candy: [1, 1, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["盡快重新整理，搵返秩序", "接受變化，即時調整方向", "先處理當下情緒，之後再計劃", "需要時間適應新情況"]
+      },
+      {
+        text: "你最欣賞自己邊方面？",
+        scores: {
+          gao: [3, 1, 0, 0],
+          marf: [1, 3, 1, 0],
+          day: [0, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 0, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["可靠同穩重", "有主見同行動力", "適應力同韌性", "真實同願意成長"]
+      },
+      {
+        text: "喺人際關係中，你最重視咩？",
+        scores: {
+          gao: [3, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [1, 1, 1, 2],
+          candy: [2, 1, 1, 1],
+          winka: [1, 1, 1, 3],
+          sumling: [2, 1, 1, 1]
+        },
+        options: ["互相信任同支持", "各自獨立但可以並肩", "真誠同可以做自己", "深度連結同分享"]
+      },
+      {
+        text: "當你達成一個目標後，你通常會？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 2, 1],
+          ivy: [0, 1, 2, 1],
+          candy: [1, 1, 1, 3],
+          winka: [1, 1, 1, 3],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["感謝過程，繼續下一件", "享受成就感，之後再計劃", "需要時間沉澱同感受", "同重要嘅人分享喜悅"]
+      },
+      {
+        text: "你覺得「做自己」係咩意思？",
+        scores: {
+          gao: [2, 1, 1, 1],
+          marf: [1, 3, 1, 0],
+          day: [1, 1, 3, 1],
+          ivy: [0, 1, 1, 3],
+          candy: [2, 0, 1, 1],
+          winka: [1, 1, 1, 2],
+          sumling: [3, 1, 1, 0]
+        },
+        options: ["喺責任同真實之間搵平衡", "堅持自己嘅風格同選擇", "接受自己有多個面向", "唔使過度迎合，問心無愧"]
+      },
+      {
+        text: "如果用一種微小但強大嘅生物形容自己，你會揀？",
+        scores: {
+          gao: [0, 0, 3, 0],
+          marf: [3, 0, 0, 0],
+          day: [0, 3, 0, 0],
+          ivy: [0, 0, 0, 3],
+          candy: [1, 1, 1, 1],
+          winka: [0, 0, 1, 2],
+          sumling: [0, 0, 3, 0]
+        },
+        options: ["螞蟻（細小但團結有力）", "檐蛇（識斷尾，懂得保護自己）", "熊蜂 / 烏龜（可愛或有殼，慢慢走）", "螳螂（擋得住，保護重要嘅人）"]
+      },
+      // 新增題 25
+      {
+        text: "你比較鍾意用邊種方式表達「我有留意你」？",
+        scores: {
+          gao: [1, 1, 1, 2],
+          marf: [0, 1, 3, 0],
+          day: [0, 1, 2, 1],
+          ivy: [0, 2, 1, 1],
+          candy: [3, 1, 0, 1],
+          winka: [1, 3, 0, 1],
+          sumling: [1, 1, 0, 2]
+        },
+        options: ["默默幫對方處理好實際問題（例如記住佢習慣、提早準備好嘢）", "直接講出「我見到你今日好攰」或者關心說話", "用行動帶動大家，令氣氛好返", "穩定咁陪住，畀對方安心感"]
+      },
+      // 新增題 26
+      {
+        text: "喺一班人入面，你最自然嘅狀態係？",
+        scores: {
+          gao: [1, 1, 3, 0],
+          marf: [0, 3, 1, 0],
+          day: [1, 1, 1, 1],
+          ivy: [0, 0, 1, 3],
+          candy: [3, 0, 1, 1],
+          winka: [1, 0, 1, 2],
+          sumling: [1, 0, 2, 1]
+        },
+        options: ["唔使做焦點，但會細心觀察同默默補位", "主動帶節奏或者提出方向", "做個令人放鬆、可以依靠嘅存在", "有時會想被人照顧多啲，有時又好有擔當"]
+      }
+    ];
+
+    const results = {
+      gao: {
+        desc: "你同 Gao 一樣，係團隊入面令人安心嘅存在。你唔一定係最大聲嗰個，但你懂得聽、懂得整合，亦願意喺大家混亂嘅時候，將大家拉返返正軌。你嘅領導唔係靠控制，而係靠關心同穩定。你可能有時會覺得自己要「撐住」好多嘢，但其實你嘅溫暖同可靠性，已經係對身邊人最大嘅支持。記住，你亦值得被好好對待，唔使成日都做個「快樂小狗」去照顧所有人。"
+      },
+      marf: {
+        desc: "你同 Marf 好似，有主見、有行動力，亦有情感上嘅深度。你相信機會只有一次，所以傾向「做咗先算」，而唔係一直猶豫。你喺舞台或者公眾面前可以好有存在感，但私底下亦有細膩同脆弱嘅一面。你重視「我就是我」，唔想被數字或者標籤定義。你嘅矛盾之處，可能係既想獨立，又在意同團隊嘅連結。繼續相信自己，同時容許自己有需要依靠嘅時候。"
+      },
+      day: {
+        desc: "你同 Day 好似，外表可能畀人覺得可愛、好接近，但內裡有相當強嘅韌性同適應力。你嘅情緒可以好似過山車，有高有低，但你懂得喺狀態好嘅時候把握機會，亦慢慢學識喺低潮時保護自己。你有「識斷尾」嘅智慧——知道幾時要放手、幾時要堅持。你可能曾經慢熱或者壓抑感受，但而家你越嚟越願意真實表達。你嘅成長，正正係由「收起焦慮」變成「掌控情緒」。"
+      },
+      ivy: {
+        desc: "你同 Ivy 好似，有軟有硬。工作時你可以好有擔當，但私底下有時會想被照顧，甚至會有啲「小朋友」嘅一面。你經歷過因為外界眼光而受傷、甚至想過退縮嘅時候，但你慢慢學識將視線返返去自己身上——做到問心無愧就夠。你有保護身邊人嘅衝動，好似螳螂一樣，唔一定要贏，但會擋。你嘅真實同願意成長，係你最珍貴嘅特質。"
+      },
+      candy: {
+        desc: "你同 Candy 好似，務實、細心，亦願意喺團體入面做個低調但重要嘅支持者。你可能唔係最搶眼嗰個，但你懂得照顧大家實際需要，亦有自己一套生活智慧。你鍾意實際多過華麗，信任隊友多過自己亂買嘢。你嘅溫柔唔係软弱，而係一種穩定嘅力量。你可能有時會覺得自己「跟住就得」，但其實你嘅存在，已經令身邊人安心好多。"
+      },
+      winka: {
+        desc: "你同 Winka 好似，重視情感連結，亦願意分享自己嘅內心世界。你可能本來係一個「乜都好想講」嘅人，但入行或者成長之後，慢慢學識收埋一啲心聲，變得更加懂場合。你珍惜同重要嘅人嘅相處，亦相信童真唔應該完全消失。你有成長型思維，願意面對自己嘅轉變。你嘅矛盾之處，可能係既想真實表達，又擔心過多暴露。記住，你值得被理解，亦值得保留一啲只屬於自己嘅空間。"
+      },
+      sumling: {
+        desc: "你同 Sumling 好似，有成熟同從容嘅氣質。你可能年紀唔一定最大，但你帶嚟嘅穩定感同經驗，令身邊人覺得可靠。你懂得慢慢走、有保護殼，亦唔急於證明自己。你喺團隊入面可以係大姐姐角色，默默觀察同支持。你嘅力量唔係爆發式，而係持久同有底氣。繼續保持你嘅節奏，你已經喺自己嘅路上。"
+      }
+    };
+
+    let current = 0;
+    let answers = new Array(questions.length).fill(null);
+    let scores = { gao:0, marf:0, day:0, ivy:0, candy:0, winka:0, sumling:0 };
+
+    function startQuiz() {
+      document.getElementById('intro').classList.remove('active');
+      document.getElementById('quiz').classList.add('active');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[current];
+      document.getElementById('qNum').textContent = `問題 ${current + 1}`;
+      document.getElementById('qText').textContent = q.text;
+      document.getElementById('progressFill').style.width = ((current + 1) / questions.length * 100) + '%';
+      document.getElementById('progressText').textContent = `${current + 1} / ${questions.length}`;
+
+      const opts = document.getElementById('options');
+      opts.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn' + (answers[current] === i ? ' selected' : '');
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(i);
+        opts.appendChild(btn);
+      });
+
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = answers[current] === null;
+      document.getElementById('nextBtn').textContent = current === questions.length - 1 ? '睇結果' : '下一題';
+    }
+
+    function selectOption(i) {
+      answers[current] = i;
+      document.querySelectorAll('.option-btn').forEach((b, idx) => {
+        b.classList.toggle('selected', idx === i);
+      });
+      document.getElementById('nextBtn').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (answers[current] === null) return;
+      if (current < questions.length - 1) {
+        current++;
+        showQuestion();
+      } else {
+        calcResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (current > 0) {
+        current--;
+        showQuestion();
+      }
+    }
+
+    function calcResult() {
+      scores = { gao:0, marf:0, day:0, ivy:0, candy:0, winka:0, sumling:0 };
+      answers.forEach((ans, qi) => {
+        if (ans === null) return;
+        const q = questions[qi];
+        for (const m in q.scores) {
+          scores[m] += q.scores[m][ans];
+        }
+      });
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const top = sorted[0][0];
+      const maxScore = sorted[0][1];
+      const totalPossible = questions.length * 3;
+      const pct = Math.round((maxScore / totalPossible) * 100);
+
+      document.getElementById('quiz').classList.remove('active');
+      document.getElementById('result').classList.add('active');
+
+      document.getElementById('resultName').textContent = members[top].cn + '（' + members[top].name + '）';
+      document.getElementById('resultEn').textContent = members[top].name;
+      document.getElementById('matchPct').textContent = pct + '%';
+      document.getElementById('matchFill').style.width = pct + '%';
+      document.getElementById('resultDesc').textContent = results[top].desc;
+
+      const traitsEl = document.getElementById('traits');
+      traitsEl.innerHTML = members[top].traits.map(t => `<span class="trait">${t}</span>`).join('');
+
+      const sec = document.getElementById('secondaryList');
+      sec.innerHTML = sorted.slice(1).map(([m, s]) => {
+        const p = Math.round((s / totalPossible) * 100);
+        return `<div class="secondary-item"><span>${members[m].cn}（${members[m].name}）</span><span>${p}%</span></div>`;
+      }).join('');
+    }
+
+    function restart() {
+      current = 0;
+      answers = new Array(questions.length).fill(null);
+      document.getElementById('result').classList.remove('active');
+      document.getElementById('intro').classList.add('active');
+    }
+  </script>
+</body>
+</html>
